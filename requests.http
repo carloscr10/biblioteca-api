@@ -1,0 +1,88 @@
+@base = http://localhost:3000/api
+
+### 1. Crear libro (201)
+POST {{base}}/libros
+Content-Type: application/json
+
+{
+  "titulo": "El Aleph",
+  "autor": "Jorge Luis Borges",
+  "anio": 1949,
+  "isbn": "111"
+}
+
+### 2. Crear segundo libro (201)
+POST {{base}}/libros
+Content-Type: application/json
+
+{
+  "titulo": "Pedro Paramo",
+  "autor": "Juan Rulfo",
+  "anio": 1955,
+  "isbn": "222"
+}
+
+### 3. Listar todos los libros (200)
+GET {{base}}/libros
+
+### 4. Filtrar libros por autor (200)
+GET {{base}}/libros?autor=Borges
+
+### 5. Actualizar libro (200)
+PUT {{base}}/libros/2
+Content-Type: application/json
+
+{
+  "titulo": "Pedro Paramo (Edicion Revisada)",
+  "autor": "Juan Rulfo",
+  "anio": 1955,
+  "isbn": "222"
+}
+
+### 6. Error 400: falta el autor
+POST {{base}}/libros
+Content-Type: application/json
+
+{
+  "titulo": "Sin autor"
+}
+
+### 7. Error 409: ISBN duplicado
+POST {{base}}/libros
+Content-Type: application/json
+
+{
+  "titulo": "Otro libro",
+  "autor": "Alguien",
+  "isbn": "111"
+}
+
+### 8. Error 404: libro inexistente
+GET {{base}}/libros/9999
+
+### 9. Registrar prestamo (201)
+POST {{base}}/prestamos
+Content-Type: application/json
+
+{
+  "libro_id": 1,
+  "nombre_usuario": "Ana"
+}
+
+### 10. Error 409: prestar libro que ya no esta disponible
+POST {{base}}/prestamos
+Content-Type: application/json
+
+{
+  "libro_id": 1,
+  "nombre_usuario": "Carlos"
+}
+
+### 11. Listar prestamos (200)
+GET {{base}}/prestamos
+
+### 12. Devolver prestamo (200)
+PUT {{base}}/prestamos/1/devolver
+
+### 13. Eliminar segundo libro (204)
+DELETE {{base}}/libros/2

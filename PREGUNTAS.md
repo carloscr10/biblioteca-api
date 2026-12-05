@@ -1,0 +1,31 @@
+# Preguntas de aprendizaje
+
+**1. ¿Qué es una API REST y qué diferencia hay entre los métodos GET, POST, PUT y DELETE?**
+Una API REST es como un intermediario que permite que una página web, una aplicación móvil o herramientas como REST Client se comuniquen con nuestro servidor usando direcciones URL y enviando datos casi siempre en formato JSON. La diferencia entre los métodos es la acción que queremos hacer sobre la información: GET sirve nada más para pedir y consultar datos (como ver la lista de libros), POST se usa para crear un registro nuevo (como guardar un libro o registrar un préstamo), PUT sirve para actualizar o modificar algo que ya existía, y DELETE se utiliza para borrar un registro de la base de datos.
+
+**2. ¿Qué es un middleware en Express? Da un ejemplo de uno que hayas usado en la práctica.**
+Un middleware es una función que se ejecuta en medio de la petición, o sea, después de que el usuario manda la solicitud pero antes de que llegue a la ruta final o al devolver una respuesta. Sirve para revisar, transformar o registrar cosas en automático. En esta práctica usamos tres: `express.json()` para poder leer los datos que llegan en formato JSON, el `logger.js` que imprimía en la consola qué método y ruta se estaban pidiendo, y el `errorHandler.js` que atrapa todos los errores para responder siempre con un JSON limpio.
+
+**3. ¿Por qué usamos .env y por qué no debe subirse a GitHub?**
+El archivo `.env` lo usamos para guardar configuraciones que pueden cambiar según la computadora donde corra el proyecto, como el puerto (`PORT=3000`) o el nombre del archivo de la base de datos. No se debe subir a GitHub por seguridad, porque en proyectos reales ahí mismo se guardan contraseñas de bases de datos, llaves privadas o tokens de acceso; si lo subimos a un repositorio público, cualquier persona en internet podría ver nuestras claves y entrar a nuestros sistemas.
+
+**4. ¿Qué diferencia hay entre los códigos 400, 404 y 409? ¿En qué caso de tu API usaste cada uno?**
+Los tres indican que hubo un error por parte de quien envió la petición, pero por motivos distintos. El 400 (Bad Request) significa que los datos llegaron incompletos o mal mandados, y lo usé cuando intentaban crear un libro sin título o sin autor, o un préstamo sin usuario. El 404 (Not Found) significa que lo que se busca no existe, y lo usé cuando pedían un libro o un préstamo con un ID que no estaba en la base de datos (como el 9999). El 409 (Conflict) indica que los datos están bien escritos pero chocan con una regla del negocio, y lo usé cuando querían registrar un ISBN repetido o prestar un libro que ya estaba prestado.
+
+**5. ¿Qué es una llave foránea y qué problema resuelve en la relación libros-préstamos?**
+Una llave foránea es un campo en una tabla que apunta directamente al identificador (ID) de otra tabla para conectarlas entre sí; en nuestro caso fue `libro_id` dentro de la tabla `prestamos` apuntando a `libros(id)`. El problema que resuelve es mantener la integridad de los datos: evita que alguien registre un préstamo de un libro con un ID inventado que no existe en el catálogo, y también impide que borremos un libro de la tabla si todavía tiene préstamos asociados en el historial.
+
+**6. ¿Qué ventajas tiene separar el código en rutas, controladores y modelos?**
+La ventaja principal es el orden y que cada archivo tiene una sola tarea clara. Las rutas solo se encargan de recibir la URL y mandar la petición al lugar correcto; los controladores revisan las validaciones, las reglas del negocio y qué código de error devolver; y los modelos son los únicos que hablan directo con SQLite. Si el día de mañana cambiamos SQLite por MySQL o PostgreSQL, solo tenemos que modificar los archivos de modelos sin tener que moverle nada a las rutas ni a las validaciones.
+
+**7. ¿Qué es una inyección SQL y cómo la evitaste (por ejemplo, con consultas parametrizadas)?**
+La inyección SQL es un ataque donde alguien escribe comandos de base de datos dentro de un campo normal (por ejemplo en el nombre de usuario o en el título) para engañar al servidor y hacer que borre tablas o muestre información privada. En la práctica lo evitamos usando consultas parametrizadas con signos de interrogación (`WHERE id = ?` o `VALUES (?, ?)`), porque de esa manera `better-sqlite3` trata todo lo que manda el usuario como simple texto plano y nunca lo ejecuta como código SQL.
+
+**8. ¿Qué diferencia hay entre git commit, git push y un Pull Request?**
+Un `git commit` guarda una versión o foto de nuestros cambios de manera local en nuestra propia computadora con un mensaje descriptivo. El `git push` es el comando que sube esos commits que teníamos guardados en la computadora hacia el repositorio remoto en GitHub. Por último, un Pull Request (PR) es una solicitud que se hace dentro de GitHub para pedir que los cambios que trabajamos en una rama aparte (como `feature/prestamos`) se revisen y se unan de forma segura a la rama principal (`main`).
+
+**9. ¿Qué dificultad fue la más grande de la práctica y cómo la resolviste?**
+Lo que más se me complicó al principio fue entender cómo conectar bien la lógica de los préstamos para que no se quedara un libro marcado como prestado si fallaba el registro, además de cuidar que los errores devolvieran el código HTTP correcto (400, 404 o 409) y no un error 500 genérico. Lo resolví apoyándome en la clase `HttpError` para lanzar los errores desde el controlador y usando `db.transaction` en el modelo para que tanto el registro del préstamo como el cambio de disponibilidad del libro se hicieran juntos.
+
+**10. Si esta API fuera a producción, ¿qué le faltaría? (Piensa en autenticación, pruebas automáticas, despliegue, límites de peticiones, etc.)**
+Para llevar esta API a producción en el mundo real le faltarían varias capas de seguridad y estabilidad. Primero necesitaría un sistema de autenticación (como JWT) para que solo los bibliotecarios autorizados puedan crear libros o registrar devoluciones, y también límites de peticiones (rate limiting) para evitar que saturen el servidor. Además, habría que cambiar SQLite por una base de datos más robusta como PostgreSQL, agregar pruebas automáticas para verificar que nada se rompa al actualizar el código, y subirlo a un servidor en la nube como Render o Railway.
